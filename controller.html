@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body style="flex-direction: column;">
+
+  <h2>Controlador</h2>
+
+  <div>
+    <input type="number" id="min" placeholder="min" min="0"> :
+    <input type="number" id="sec" placeholder="seg" min="0" max="59">
+  </div>
+
+  <div>
+    <button id="start">Iniciar</button>
+    <button id="pause">Pausar</button>
+    <button id="reset">Reset</button>
+  </div>
+
+  <script type="module">
+    import { timerRef } from "./firebase.js";
+    import { set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    let interval = null;
+    let remaining = 0;
+
+    function format(t) {
+      const m = String(Math.floor(t / 60)).padStart(2, "0");
+      const s = String(t % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function updateFirebase() {
+      set(timerRef, {
+        remaining,
+        display: format(remaining)
+      });
+    }
+
+    document.getElementById("start").onclick = () => {
+      const min = parseInt(document.getElementById("min").value) || 0;
+      const sec = parseInt(document.getElementById("sec").value) || 0;
+
+      if (remaining <= 0) remaining = min * 60 + sec;
+
+      clearInterval(interval);
+      interval = setInterval(() => {
+        remaining--;
+        updateFirebase();
+        if (remaining <= 0) {
+          remaining = 0;
+          updateFirebase();
+          clearInterval(interval);
+        }
+      }, 1000);
+    };
+
+    document.getElementById("pause").onclick = () => {
+      clearInterval(interval);
+    };
+
+    document.getElementById("reset").onclick = () => {
+      clearInterval(interval);
+      remaining = 0;
+      updateFirebase();
+    };
+  </script>
+</body>
+</html>

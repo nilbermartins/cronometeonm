@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="display" id="timer">00:00</div>
+
+  <script type="module">
+    import { timerRef } from "./firebase.js";
+    import { onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const timerDisplay = document.getElementById("timer");
+
+    onValue(timerRef, (snapshot) => {
+      const data = snapshot.val();
+      if (!data) return;
+
+      timerDisplay.textContent = data.display;
+    });
+  </script>
+</body>
+</html>
